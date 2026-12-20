@@ -5,38 +5,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WORK_FOR_AVATAR = {
-    'default': 'storyteller',
-    'av_zhangqi': 'storyteller', 'av_xiaozhangqi': 'youngqi',
-    'av_wangzhiyuan': 'wucai',
-    'av_chenhui': 'wucai',
-    'av_laoxie': 'wanlai',
-    'av_wanli': 'wanlai',
-    'av_wangjianchuan': 'youshui',
-    'av_liuyi': 'youshui',
-    'av_zhaoyong': 'fuyou', 'av_zhaoyongfei': 'fuyou',
-    'av_guopengcheng': 'pengcheng', 'av_wangwanli': 'pengcheng',
-    'av_yangliu': 'hecai', 'av_zhouding': 'hecai',
-    'av_lianghongyuan': 'lu', 'av_liufugang': 'lu',
-    'av_dongbin': 'jiangsheng', 'av_chenshuping': 'jiangsheng',
-    'av_qiancheng': 'baiyun', 'av_zhaoqiubai': 'baiyun', 'av_wangyi': 'nanbei', 'av_linyuanshan': 'nanbei',
-    'av_xuzhou': 'chunshui', 'av_yangdajiang': 'chunshui',
-    'av_chenming': 'youshui2',
-    'av_qinhuai': 'youshui2',
+    'default': 'zhuoban',
 }
 ROLE_NAME = {
-    'av_qiancheng': '钱诚', 'av_zhaoqiubai': '赵秋白', 'av_wangyi': '王易', 'av_linyuanshan': '林远山',
-    'av_dongbin': '董斌', 'av_chenshuping': '陈书平',
-    'av_lianghongyuan': '梁宏缘', 'av_liufugang': '刘赋罡',
-    'av_yangliu': '杨柳', 'av_zhouding': '周定',
-    'av_guopengcheng': '郭鹏程', 'av_wangwanli': '王万里',
-    'av_zhaoyong': '赵勇', 'av_zhaoyongfei': '赵永飞',
-    'av_xuzhou': '徐洲', 'av_yangdajiang': '杨大江',
-    'default': '任远', 'av_zhangqi': '张启', 'av_xiaozhangqi': '小张启',
-    'av_wangzhiyuan': '王致远', 'av_chenhui': '陈辉',
-    'av_laoxie': '谢洲', 'av_wanli': '程万里',
-    'av_wangjianchuan': '王建川', 'av_liuyi': '刘毅',
-    'av_chenming': '陈铭', 'av_qinhuai': '秦淮',
+    'default': '桌伴',
 }
+
 _cache = {}
 
 

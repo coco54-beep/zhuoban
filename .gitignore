@@ -53,3 +53,11 @@ mobile/android/app/src/main/jniLibs/
 *.part
 *.db
 *.sqlite
+
+# 由 mobile/tools/gen_zhuoban_icons.py 生成的矢量图标产物（仓库只保存生成脚本，运行脚本即可重建）
+mobile/www/avatars/default/*.svg
+mobile/design/
+mobile/android/app/src/main/assets/public/avatars/default/*.svg
+mobile/android/app/src/main/res/drawable/ic_launcher_*.xml
+mobile/android/app/src/main/res/drawable/ic_stat_zhuoban.xml
+mobile/android/app/src/main/res/mipmap-anydpi-v26/

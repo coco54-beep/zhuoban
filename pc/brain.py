@@ -92,7 +92,7 @@ def intent(question,name):
     return ''
 
 def _default_like(persona):
-    return not persona or persona==DEFAULT_PERSONA or persona.startswith('你是《讲故事的人》里的任远')
+    return not persona or persona==DEFAULT_PERSONA or persona.startswith('你是桌伴')
 
 def direct_answer(question,name,persona,named):
     kind=intent(question,name)

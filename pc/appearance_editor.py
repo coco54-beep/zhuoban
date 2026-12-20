@@ -143,7 +143,7 @@ class Editor(QDialog):
         head=QHBoxLayout()
         lbl=QLabel('原著记忆');lbl.setObjectName('section');head.addWidget(lbl)
         self.mem_count=QLabel();self.mem_count.setObjectName('note');head.addWidget(self.mem_count);head.addStretch();lay.addLayout(head)
-        mhint=QLabel('每行一条，随角色人设一起生效，只对当前角色有效。' if self.aid!=appearance.DEFAULT else '每行一条，随“任远”人设一起生效。默认角色改名或换人设后不再加载原著记忆。')
+        mhint=QLabel('每行一条，随角色人设一起生效，只对当前角色有效。' if self.aid!=appearance.DEFAULT else '每行一条，随“桌伴”人设一起生效。默认角色改名或换人设后不再加载原著记忆。')
         mhint.setObjectName('note');mhint.setWordWrap(True);lay.addWidget(mhint)
         self.memories=QPlainTextEdit()
         self.memories.setPlainText('\n'.join(self.orig_memories))
@@ -260,7 +260,7 @@ class Editor(QDialog):
             self.mem_count.setText('（%d 条）'%n)
 
     def reset_memories(self):
-        self.memories.setPlainText('\n'.join(appearance.RENYUAN_MEMORIES) if self.aid==appearance.DEFAULT else '')
+        self.memories.setPlainText('\n'.join(appearance.DEFAULT_MEMORIES) if self.aid==appearance.DEFAULT else '')
 
     def apply_memories(self):
         items=appearance._clean_memories(self.memories.toPlainText().replace('\r\n','\n').split('\n'))

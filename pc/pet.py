@@ -322,7 +322,7 @@ class Pet(QWidget):
 
     def character_memories(self,name):
         if self.appearance=='default':
-            return list(self.default_info.get('memories',appearance.RENYUAN_MEMORIES)) if name=='任远' else None
+            return list(self.default_info.get('memories',appearance.DEFAULT_MEMORIES)) if name==appearance.DEFAULT_NAME else None
         av=self.avatars.get(self.appearance)
         return (list(av.get('memories',[])) or None) if av else None
 

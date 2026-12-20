@@ -1,4 +1,4 @@
-"""Configurable OpenAI-compatible model connections for Ren Yuan."""
+"""Configurable OpenAI-compatible model connections for Zhuoban."""
 from dataclasses import dataclass, field
 import base64, hashlib, json, os, re, socket, ssl, urllib.error, urllib.request
 from pathlib import Path
@@ -57,7 +57,7 @@ def crypt(key,base,decode=False):
         import win32crypt
         if decode:
             data=base64.b64decode(key,validate=True)
-            for tag in ('Zhuoban|','RenYuan|'):
+            for tag in ('Zhuoban|',):
                 salt=hashlib.sha256((tag+base).encode()).digest()
                 try:
                     raw=win32crypt.CryptUnprotectData(data,salt,None,None,1)[1]

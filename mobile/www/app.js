@@ -97,7 +97,7 @@
     if (l && l.name) return l.name;
     var nm = LS.get('zb_name_' + id, null);
     if (typeof nm === 'string' && nm.trim()) return nm.trim();
-    return id === 'default' ? '任远' : id;
+    return id === 'default' ? '桌伴' : id;
   }
   var DEFAULT_PERSONA_CLEAR = '\u0000__clear__';
   function isPersonaClear(v) { return v === DEFAULT_PERSONA_CLEAR; }
@@ -155,7 +155,7 @@
     var name = avatarName(id);
     if (l && l.hasVoice) return name + '声线（克隆）';
     if (S.voices.indexOf(id) >= 0 && id !== 'default') return name + '声线';
-    if (id === 'default') return '任远声线';
+    if (id === 'default') return '桌伴声线';
     return '默认声线（未克隆）';
   }
   function chatKey(id) { return 'zb_chat_' + id; }
@@ -3381,7 +3381,7 @@
     }).catch(function () {});
   }
   function initBuiltinAvatars(list) {
-    S.builtinAvatars = Array.isArray(list) && list.length ? list : [{ id: 'default', name: '任远' }];
+    S.builtinAvatars = Array.isArray(list) && list.length ? list : [{ id: 'default', name: '桌伴' }];
     rebuildAvatarList();
   }
   function deleteLocalAvatar(id) {

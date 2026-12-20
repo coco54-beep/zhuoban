@@ -2,20 +2,22 @@
 
 桌伴是一个**本地优先的 AI 伙伴**：Windows 桌面宠物（Python + PyQt5）与 Android 手机应用（Capacitor + 原生插件），可以陪聊、陪你读 TXT 书并逐句朗读，语音由本机 ZipVoice（sherpa-onnx）零样本克隆合成，离线可用。
 
-> **本仓库只包含源代码与纯文本矢量图标源（SVG / Android Vector XML）。**
-> 图片、音频、语音模型、原生库、可执行文件、安装包、用户数据、API 密钥均不随仓库分发；`worlds/` 与 `voices/` 数据也不包含。详见[不包含的资源](#不包含的资源重要)。
+> **这是「不带素材」的代码版仓库：**
+> - 默认只有一个角色——原创吉祥物「书芽」，名字就叫 **桌伴**（`meta.json` 为通用人设与简短记忆）。
+> - **不包含任何图片与音频**：不提交 PNG/JPG/WebP/GIF/ICO 等位图，也不提交 SVG / Android Vector XML 等图形产物（全部由 `mobile/tools/gen_zhuoban_icons.py` 与 `render_zhuoban_icons.py` 从代码生成）；没有 wav/mp3 等声线音频。
+> - 不包含语音模型、原生库、可执行文件、安装包、用户数据、API 密钥；`worlds/` 与 `voices/` 数据也不包含。详见[不包含的资源](#不包含的资源重要)。
 
 当前版本：PC 桌面版 **1.7.11**，Android 版 **1.1.14**（versionCode 27，debug）。
 
 ## 功能概览
 
 - **聊天**：OpenAI 兼容接口（流式 / 非流式），支持图片输入、联网天气与必应搜索。
-- **角色系统**：默认角色「任远」+ 内置角色（人设 / 原著记忆 / 12 帧表情头像 / 声线），支持自建角色、编辑已有角色（改名、人设、记忆、换图、换声线）。
-- **朗读**：本机 ZipVoice 零样本克隆（sherpa-onnx），快速朗读使用 2 步 Flow 解码，完整模式 4 步；朗读文本规范化（百分比、温度、年份等）；LRU 缓存与后台预取。Android 端完全离线合成，PC 端同样支持本地语音。
+- **角色系统**：默认角色「桌伴」（书芽）；支持自建角色、编辑角色（改名、人设、记忆、换图、换声线）。仓库不内置其他角色、声线与世界数据。
+- **朗读**：本机 ZipVoice 零样本克隆（sherpa-onnx），快速朗读使用 2 步 Flow 解码，完整模式 4 步；朗读文本规范化（百分比、温度、年份等）；LRU 缓存与后台预取。音频与模型需自备（不随仓库分发）。
 - **读书（TXT）**：逐句朗读、自动续读、书架、书签、全文搜索、进度条拖动。
 - **悬浮桌宠（Android）**：系统悬浮窗 + 前台服务，12 帧动作定时切换，可拖动，点击返回 App。
 - **其他**：主题与自定义背景、导出单条回答的语音 WAV、独立记忆与自定义人设、聊天记录本地保存。
-- **原创矢量图标**：桌宠吉祥物「书芽」——自适应 App 图标、通知栏小图标、启动页与默认角色 12 帧 SVG 头像，全部由脚本生成。
+- **原创矢量图标**：桌宠吉祥物「书芽」——自适应 App 图标、通知栏小图标、启动页与默认角色 12 帧头像，全部由生成脚本从代码绘制，仓库只保存脚本。
 
 ## 仓库结构
 
@@ -31,13 +33,15 @@
 └─ mobile/                      Android 手机版
    ├─ README.md                 Android 端详细说明
    ├─ www/                      网页界面与逻辑（app.js / index.html / styles.css）
-   │  └─ avatars/default/       默认角色 12 帧矢量头像（SVG）+ meta.json
-   ├─ design/                   图标设计源（SVG）：应用图标 / 圆形图标 / 自适应前景
+   │  ├─ avatars/index.json     仅 default 一个角色（name=桌伴）
+   │  ├─ avatars/default/meta.json   默认角色「桌伴」的定义（人设 + 3 条通用记忆）
+   │  └─ voices/index.json      空列表（不含任何声线音频）
+   ├─ design/                   图标设计源 SVG 的输出目录（仓库不提交，由 gen 脚本生成）
    ├─ tools/                    图标生成与渲染脚本、mock LLM、CDP 调试、adb 安装脚本
    └─ android/                  Capacitor Android 工程（Java / Kotlin / 资源 XML / Gradle 配置）
       └─ app/src/main/
          ├─ java/               原生插件：ZipVoice、悬浮桌宠、自建角色、音频转码、NetFetch 等
-         ├─ res/                自适应图标 XML、通知栏图标矢量、布局与 values（位图由脚本生成）
+         ├─ res/                布局、values、xml 等文本资源（矢量图标与位图由脚本生成）
          └─ assets/public/      WebView 资源（与 www/ 同步；app.js 同内容）
 ```
 
@@ -47,12 +51,13 @@
 
 | 类别 | 说明 |
 | --- | --- |
-| 位图素材 | 各角色头像 PNG/WebP、`www/avatars/<id>/`、PC 桌宠 `.motion` 帧包 / JPG / ICO、启动页与 mipmap PNG。默认角色的 12 帧头像在仓库中以 **SVG** 提供，Android 需要的 WebP 与 mipmap/splash PNG 可由脚本重新生成；其他角色素材需自备。 |
-| 语音模型与声线 | `mobile/android/app/src/main/assets/zhuoban_tts/model.zip`（ZipVoice 模型，约 159 MB）、`www/voices/*.wav|*.txt`（参考音与文本）。 |
-| 原生库 | `mobile/android/app/src/main/jniLibs/{arm64-v8a,x86_64}/libonnxruntime.so`、`libsherpa-onnx-jni.so`（sherpa-onnx v2.0.4）。 |
+| 图片 / 图形产物 | 位图（PNG/JPG/WebP/GIF/ICO）与矢量图形（SVG 头像、`design/*.svg`、Android 矢量图标 XML）都不提交。默认角色「桌伴」的头像 SVG 与 Android 矢量图标（自适应图标、通知栏图标）由 `mobile/tools/gen_zhuoban_icons.py` 生成；悬浮桌宠/旧系统所需的 WebP、mipmap PNG 与 11 张启动页 PNG 由 `mobile/tools/render_zhuoban_icons.py` 渲染。其他角色素材需自备。 |
+| 音频 | `www/voices/*.wav|*.txt`（参考音与文本）全部不包含，`voices/index.json` 为空；没有内置声线。 |
+| 语音模型 | `mobile/android/app/src/main/assets/zhuoban_tts/model.zip`（ZipVoice 模型，约 159 MB）不包含。 |
+| 原生库 | `mobile/android/app/src/main/jniLibs/{arm64-v8a,x86_64}/libonnxruntime.so`、`libsherpa-onnx-jni.so`（sherpa-onnx v2.0.4）不包含。 |
 | 数据文件 | `worlds/`（结构化世界数据）与 `voices/` 全部不包含。 |
-| Capacitor 依赖 | `mobile/node_modules/`（`@capacitor/android`、`@capacitor/core` 5.7.8）。 |
-| 构建产物 | `build/`、`.gradle/`、`dist/`、`*.apk`、`*.exe`、`*.zip`、日志、截图、备份目录。 |
+| Capacitor 依赖 | `mobile/node_modules/`（`@capacitor/android`、`@capacitor/core` 5.7.8）不包含。 |
+| 构建产物 | `build/`、`.gradle/`、`dist/`、`*.apk`、`*.exe`、`*.zip`、日志、截图、备份目录不包含。 |
 | 密钥与用户数据 | 没有任何 API Key、Token、聊天记录、偏好设置、`model.private.json`、`preferences.json`、导出文件。 |
 | 个人配置 | 默认接口地址已替换为占位地址 `https://api.example.com/v1`，真实服务器地址请在使用时于应用内设置。 |
 
@@ -75,8 +80,9 @@ pip install PyQt5 numpy pywin32 sherpa-onnx
 python pc/start.pyw
 ```
 
-- 源码运行时数据目录为 `%LOCALAPPDATA%\Zhuoban\`（`preferences.json`、`model.private.json`、`chats.json`、`avatars/` 等）；用 PyInstaller 打包且 exe 同目录存在 `data\` 时为便携模式，数据全部写到 `data\`。
-- 仓库不带图片素材，PC 桌宠的界面图（`front.jpg`、`*.png`、`*.motion`、`Zhuoban.ico` 等）需要你自备或自行替换 `pc/portrait.py` 中的资源表后才能完整显示。
+- 默认角色名为「桌伴」，人设为通用桌伴人设（不含原著角色/记忆）；可在「角色编辑」里修改或新建角色。
+- 源码运行时数据目录为 `%LOCALAPPDATA%\Zhuoban\`（`preferences.json`、`model.private.json`、`chats.json`、`avatars/`、`memory.json` 等）；用 PyInstaller 打包且 exe 同目录存在 `data\` 时为便携模式，数据全部写到 `data\`。
+- 仓库不带图片素材，桌面宠物的界面图（头像动作图、图标等）需要你自备并通过「上传新形象…」或放入 `avatars/` 后使用。
 
 ### 配置 API
 
@@ -87,13 +93,13 @@ python pc/start.pyw
 
 ### 打包（可选）
 
-使用 PyInstaller 以 `pc/launcher.py` 为入口（`--windowed` 单文件），将界面素材、图标、`laoxie_stills/`、`worlds/` 与 `sherpa_onnx` 的二进制/数据一并打入；原打包版本为 1.7.11。`pc/launcher.py --verify-runtime` 可在无界面下做启动自检并输出 `runtime-test.json`。
+使用 PyInstaller 以 `pc/launcher.py` 为入口（`--windowed` 单文件），将自备的界面素材、图标、`worlds/` 与 `sherpa_onnx` 的二进制/数据一并打入；原打包版本为 1.7.11。`pc/launcher.py --verify-runtime` 可在无界面下做启动自检并输出 `runtime-test.json`（部分检查项需要内置素材）。
 
 ## Android 手机版（mobile/）
 
 ### 目录说明
 
-- `mobile/www/`：网页界面与业务逻辑（`app.js` 约 1.9 MB 单文件、`index.html`、`styles.css`、`avatars/default/*.svg`、`meta.json`）。
+- `mobile/www/`：网页界面与业务逻辑（`app.js` 约 1.9 MB 单文件、`index.html`、`styles.css`、`avatars/default/meta.json`、`avatars/index.json`）。
 - `mobile/android/`：Capacitor Android 工程（`com.zhuoban.pet`），Java/Kotlin 原生插件：
   - `ZipVoicePlugin.kt`：sherpa-onnx ZipVoice 合成与 AudioTrack 播放、分段播放、缓存与预取。
   - `LocalAvatarPlugin.java`：自建角色存储、选图/换帧、选 TXT、录音导入导出等。
@@ -101,14 +107,14 @@ python pc/start.pyw
   - `OverlayPetPlugin.java` / `OverlayPetService.java`：悬浮桌宠前台服务与通知。
   - `NetFetchPlugin.java`：原生 HTTP 请求（天气/搜索，规避 CORS）。
   - `Tts.kt`：sherpa-onnx v2.0.4 Kotlin API。
-- `mobile/design/`：图标 SVG 设计源；`mobile/tools/`：脚本工具。
+- `mobile/tools/`：`gen_zhuoban_icons.py`（生成矢量图标与头像）、`render_zhuoban_icons.py`（渲染位图）、`mock_llm.py`、`install_run.sh`、`cdp_eval.py`。
 
-### 图标与头像生成（无位图也能重建）
+### 图标与头像生成（仓库不含图片，全部由脚本重建）
 
 图标是原创矢量吉祥物「书芽」：品牌绿（`#2F6F5E`）圆底 + 奶油色圆脸 + 头顶两片嫩芽（左暖黄 / 右薄荷）+ 大眼睛、腮红与小鼻子，共 12 个动作表情：`front / read / think / talk / wave / tea / happy / care / curious / serious / write / nap`。
 
 ```bash
-# 1) 纯标准库：生成默认角色 12 帧 SVG、设计源 SVG、Android 矢量图标 XML（自适应图标 + 通知栏图标）
+# 1) 纯标准库：生成默认角色 12 帧 SVG 头像、design/*.svg 设计源、Android 矢量图标 XML（自适应图标 + 通知栏图标）
 python mobile/tools/gen_zhuoban_icons.py
 
 # 2) 栅格化（仅本地生成位图，不提交）：SVG -> 默认角色 WebP、mipmap PNG、11 张启动页 PNG
@@ -116,15 +122,22 @@ python mobile/tools/gen_zhuoban_icons.py
 python mobile/tools/render_zhuoban_icons.py
 ```
 
-- Web 端默认角色在未自定义图片时直接加载 `avatars/default/<frame>.svg`；Android 原生悬浮桌宠读取由渲染脚本生成的 `assets/public/avatars/default/*.webp`（448×448，质量 92）。
-- Android 8.0+ 使用自适应图标：`res/mipmap-anydpi-v26/ic_launcher.xml` 引用 `@drawable/ic_launcher_background` 与 `@drawable/ic_launcher_foreground`（108dp 视口矢量）；旧系统回退 `mipmap-*dpi/*.png`（由渲染脚本生成）。通知栏小图标为白色剪影矢量 `drawable/ic_stat_zhuoban.xml`。
+生成后的文件位置（均已被 `.gitignore` 忽略）：
+
+- 第 1 步：`mobile/www/avatars/default/<frame>.svg`、`mobile/design/*.svg`、`mobile/android/app/src/main/res/drawable/{ic_launcher_background,ic_launcher_foreground,ic_stat_zhuoban}.xml`、`mobile/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher{,_round}.xml`
+- 第 2 步：`mobile/android/app/src/main/assets/public/avatars/default/<frame>.webp + .svg + meta.json`、`res/mipmap-*dpi/*.png`、`res/drawable/splash.png` 及 `res/drawable-land-*/splash.png`、`res/drawable-port-*/splash.png`
+
+说明：
+
+- Web 端默认角色（未自定义图片时）直接加载 `avatars/default/<frame>.svg`；Android 原生悬浮桌宠读取由渲染脚本生成的 `assets/public/avatars/default/*.webp`（448×448，质量 92）。
+- Android 8.0+ 使用自适应图标：`res/mipmap-anydpi-v26/ic_launcher.xml` 引用 `@drawable/ic_launcher_background` 与 `@drawable/ic_launcher_foreground`（108dp 视口矢量）；旧系统回退 `mipmap-*dpi/*.png`。通知栏小图标为白色剪影矢量 `drawable/ic_stat_zhuoban.xml`。
 
 ### 素材准备（不随仓库）
 
 1. **Capacitor 依赖**：`cd mobile && npm install @capacitor/core@5.7.8 @capacitor/android@5.7.8`（`android/capacitor.settings.gradle` 引用 `../node_modules/@capacitor/android/capacitor`）。
-2. **语音模型**：把 ZipVoice 的模型压缩包放到 `mobile/android/app/src/main/assets/zhuoban_tts/model.zip`；声线参考音与文本放到 `mobile/www/voices/` 与 `mobile/android/app/src/main/assets/public/voices/`。
+2. **语音模型**：把 ZipVoice 的模型压缩包放到 `mobile/android/app/src/main/assets/zhuoban_tts/model.zip`；声线参考音与文本放到 `mobile/www/voices/` 与 `mobile/android/app/src/main/assets/public/voices/`（同时把 `voices/index.json` 更新为可用声线列表）。
 3. **原生库**：把 `libonnxruntime.so`、`libsherpa-onnx-jni.so` 放到 `mobile/android/app/src/main/jniLibs/{arm64-v8a,x86_64}/`。
-4. **位图与网页资源**：运行上面的 `gen_zhuoban_icons.py` 与 `render_zhuoban_icons.py`；把 `www/` 同步到 `android/app/src/main/assets/public/`（保留渲染好的 `avatars/default/*.webp`）。其他角色头像、`worlds/` 等按需自备。
+4. **图片与网页资源**：运行上面的 `gen_zhuoban_icons.py` 与 `render_zhuoban_icons.py`；把 `www/` 同步到 `android/app/src/main/assets/public/`（保留渲染好的 `avatars/default/*.webp`）。其他角色头像、`worlds/` 等按需自备。
 
 ### 构建 debug APK
 
@@ -154,4 +167,4 @@ App 内「设置 → 模型接口」填写自己的 OpenAI 兼容 Base URL、模
 
 - 本仓库不包含任何个人密钥、Token、真实服务器地址、本机用户名/路径、聊天记录或用户数据；发布前已做敏感信息扫描。
 - 源码以 [MIT License](LICENSE) 发布。
-- 本仓库未包含第三方模型/素材本体（如 ZipVoice、sherpa-onnx、onnxruntime、小说/角色相关文本与素材）；如需使用这些资源，请自行获取并遵守其各自的许可协议。
+- 本仓库未包含第三方模型/素材本体（如 ZipVoice、sherpa-onnx、onnxruntime 及相关角色/音频/图片素材）；如需使用这些资源，请自行获取并遵守其各自的许可协议。

@@ -58,9 +58,9 @@ def boot():
         if companion.Notes(STATE/'memory.json').get(pet.scope())!=['测试内容']:raise RuntimeError('memory')
         if not companion.Preferences(pet).value()['motion']:raise RuntimeError('settings')
         status['memory']=True
-        pet.default_info['name']='任远'
+        pet.default_info['name']='桌伴'
         pet.ask('你是谁？')
-        if pet.job or '我叫任远' not in pet.messages[-1]['a']:raise RuntimeError('identity')
+        if pet.job or '我叫桌伴' not in pet.messages[-1]['a']:raise RuntimeError('identity')
         status['identity']=True
         pet.bubble.setAttribute(Qt.WA_DontShowOnScreen)
         pet.show();pet.bubble.pop('忙了一阵了，喝口水吧。');app.processEvents()

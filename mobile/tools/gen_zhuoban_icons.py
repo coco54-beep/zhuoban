@@ -2,7 +2,7 @@
 """桌伴（Zhuoban）矢量图标生成器（仅标准库）。
 
 生成：
-  www/avatars/default/<frame>.svg        默认角色「任远」的 12 个 SVG 动作头像（WebView 直接显示）
+  www/avatars/default/<frame>.svg        默认角色「桌伴」的 12 个 SVG 动作头像（WebView 直接显示）
   design/zhuoban-icon.svg                 App 图标（圆角方形 512）
   design/zhuoban-icon-round.svg           圆形图标（512）
   design/zhuoban-mascot.svg               自适应图标前景（108 视口，透明底）
