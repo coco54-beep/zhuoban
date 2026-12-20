@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<title>桌伴</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="bgLayer" aria-hidden="true"></div>
+<div id="bgDim" aria-hidden="true"></div>
+<div id="app">
+  <header class="topbar" id="chatTopbar">
+    <button class="who" id="whoBtn" aria-label="切换形象">
+      <span class="avatar-ring"><img id="avatarThumb" alt=""></span>
+      <span class="who-text">
+        <span class="who-name" id="avatarName">桌伴</span>
+        <span class="who-sub" id="avatarSub"></span>
+      </span>
+    </button>
+    <div class="top-actions">
+      <button class="icon-btn" id="readTopBtn" title="读书（TXT）" aria-label="读书">📖</button>
+      <button class="icon-btn" id="settingsBtn" title="设置" aria-label="设置">⚙️</button>
+    </div>
+  </header>
+
+  <main id="chat" class="chat" aria-live="polite"></main>
+
+  <div id="readingBar" class="reading-bar hidden">
+    <span class="dot"></span>
+    <span id="readingText">正在生成语音…</span>
+    <button id="stopSpeakBtn" class="mini-btn">停止</button>
+  </div>
+
+  <footer class="composer">
+    <div id="imgPreview" class="img-preview hidden">
+      <img id="imgPreviewPic" alt="">
+      <button id="removeImgBtn" aria-label="移除图片">×</button>
+    </div>
+    <div class="composer-row">
+      <button class="tool-btn" id="imgBtn" title="发送图片" aria-label="发送图片">🖼️</button>
+      <textarea id="textInput" rows="1" placeholder="说点什么…"></textarea>
+      <button class="tool-btn" id="readBtn" title="朗读最后一条回答" aria-label="朗读">🔊</button>
+      <button class="tool-btn" id="exportVoiceBtn" title="导出最后一条回答的语音" aria-label="导出回答语音" aria-disabled="true">⬇️</button>
+      <button class="send-btn" id="sendBtn">发送</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" hidden>
+    <input type="file" id="roleFileInput" accept="image/*" hidden>
+    <input type="file" id="bgFileInput" accept="image/*" hidden>
+  </footer>
+</div>
+
+<!-- 读书（TXT）：全屏阅读页。顶栏右侧「对话」按钮与聊天页互相切换；⚙️ 打开与聊天页相同的设置面板 -->
+<div class="mask reader-mask hidden" id="readerMask">
+  <section class="reader-page" role="region" aria-label="读书">
+    <header class="topbar reader-topbar hidden" id="readerTopbar">
+      <button class="who reader-back" id="readerBackBtn" aria-label="切换角色">
+        <span class="avatar-ring"><img id="readerAvatarThumb" alt=""></span>
+        <span class="who-text">
+          <span class="who-name" id="readerAvatarName">桌伴</span>
+          <span class="who-sub" id="readerAvatarSub"></span>
+        </span>
+      </button>
+      <div class="top-actions">
+        <button class="icon-btn" id="readerShelfBtn" title="书架" aria-label="书架">📚</button>
+        <button class="icon-btn on" id="readerChatBtn" title="回到对话" aria-label="回到对话">💬</button>
+        <button class="icon-btn" id="readerTuneBtn" title="阅读设置" aria-label="阅读设置">⚙️</button>
+      </div>
+    </header>
+    <div class="reader-search hidden" id="readerSearchBar" role="search">
+      <input id="readerSearchInput" type="search" enterkeyhint="search" placeholder="搜索关键词（回车下一个）" autocomplete="off" spellcheck="false" aria-label="搜索关键词">
+      <button class="ghost-btn reader-search-btn" id="readerSearchPrevBtn" type="button" title="上一个" aria-label="上一个">▲</button>
+      <button class="ghost-btn reader-search-btn" id="readerSearchNextBtn" type="button" title="下一个" aria-label="下一个">▼</button>
+      <button class="ghost-btn reader-search-btn" id="readerSearchCloseBtn" type="button" title="关闭搜索" aria-label="关闭搜索">✕</button>
+      <div class="reader-search-info" id="readerSearchInfo"></div>
+    </div>
+    <div class="reader-stage" id="readerStage">
+      <div id="readerText" class="reader-text" tabindex="0"></div>
+      <div id="readerEmpty" class="reader-empty">
+        <div class="reader-empty-icon">📖</div>
+        <div class="reader-empty-title" id="readerEmptyTitle">打开一本书，开始读</div>
+        <div class="hint" id="readerEmptyHint">选择一本 TXT 文本，点正文任意位置即可开始朗读。</div>
+        <button class="ghost-btn reader-empty-pick" id="readerEmptyPickBtn" type="button">选择 TXT…</button>
+        <button class="ghost-btn reader-empty-pick hidden" id="readerEmptyContinueBtn" type="button">继续朗读</button>
+        <button class="ghost-btn reader-empty-pick hidden" id="readerEmptyShelfBtn" type="button">📚 打开书架</button>
+      </div>
+    </div>
+
+    <div class="reader-foot" id="readerFoot">
+      <div class="reader-progress" id="readerProgress">
+        <div class="reader-progress-bar" id="readerProgressBar" role="slider" tabindex="0" aria-label="阅读进度（点或拖动调整进度）" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="readerProgressFill"></i></div>
+        <span class="reader-progress-text" id="readerProgressText"></span>
+      </div>
+      <div class="reader-controls">
+        <button class="reader-ctrl reader-ctrl-prev" id="readerPrevBtn" type="button" title="上一段" aria-label="上一段">⏮</button>
+        <button class="reader-ctrl reader-ctrl-play" id="readerContinueBtn" type="button">▶ 继续朗读</button>
+        <button class="reader-ctrl reader-ctrl-stop hidden" id="readerStopBtn" type="button">⏸ 停止朗读</button>
+        <button class="reader-ctrl reader-ctrl-next" id="readerNextBtn" type="button" title="下一段" aria-label="下一段">⏭</button>
+        <button class="reader-ctrl reader-ctrl-bm" id="readerBmAddBtn" type="button" title="书签 / 管理书签" aria-label="书签">🔖<span class="reader-bm-count" id="readerBmCount">0</span></button>
+        <button class="reader-ctrl reader-ctrl-search" id="readerSearchBtn" type="button" title="搜索关键词" aria-label="搜索关键词">🔍</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 书架：多本书（书名 / 进度 / 书签 / 字数 / 最近阅读），点一本即切换阅读 -->
+<div class="mask hidden" id="shelfMask">
+  <section class="sheet settings-sheet" role="dialog" aria-label="书架">
+    <div class="sheet-head">
+      <h2>📚 书架 <span class="shelf-count" id="shelfCount"></span></h2>
+      <button class="close-btn" data-close="shelfMask">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="group shelf-top">
+        <div class="btn-row">
+          <button class="ghost-btn wide" id="shelfPickBtn" type="button">＋ 添加 TXT 到书架</button>
+        </div>
+        <p class="hint">点一本书即切换过去接着读；进度、书签按书分别保存，只存在本机。</p>
+      </div>
+      <div id="shelfList" class="shelf-list"></div>
+    </div>
+  </section>
+</div>
+
+<!-- 书签管理（读书页底部 🔖 打开：全部书签 / 点一条跳到那里继续 / 删除） -->
+<div class="mask hidden" id="bmMask">
+  <section class="sheet settings-sheet" role="dialog" aria-label="书签管理">
+    <div class="sheet-head">
+      <h2>🔖 书签 <span class="shelf-count" id="bmCount"></span></h2>
+      <button class="close-btn" data-close="bmMask">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="group">
+        <div class="btn-row">
+          <button class="ghost-btn wide" id="bmAddHereBtn" type="button">＋ 在当前读到的地方加书签</button>
+        </div>
+        <p class="hint">点一条书签即跳到那里开始读；点书签右侧的「删除」移除；书签按书分别保存。</p>
+      </div>
+      <div id="bmList" class="reader-bm-list"></div>
+    </div>
+  </section>
+</div>
+
+<!-- 角色选择 -->
+<div class="mask hidden" id="rolesMask">
+  <section class="sheet" id="rolesSheet" role="dialog" aria-label="切换形象">
+    <div class="sheet-head">
+      <h2>切换形象</h2>
+      <button class="close-btn" data-close="rolesMask">×</button>
+    </div>
+    <div id="rolesList" class="roles-list"></div>
+    <div class="roles-foot">
+      <button class="ghost-btn wide" id="editCurrentRoleBtn">✎ 角色编辑（当前角色）</button>
+      <button class="ghost-btn wide" id="addRoleBtn">＋ 添加角色</button>
+    </div>
+  </section>
+</div>
+
+<!-- 角色编辑（添加 / 编辑当前角色；形象、人设、声线、记忆统一在这里） -->
+<div class="mask hidden" id="addRoleMask">
+  <section class="sheet settings-sheet" role="dialog" aria-label="角色编辑">
+    <div class="sheet-head">
+      <h2 id="roleEditorTitle">角色编辑</h2>
+      <button class="close-btn" data-close="addRoleMask">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="group">
+        <h3>基本信息与人设</h3>
+        <label class="field">
+          <span>角色名</span>
+          <input id="newRoleName" type="text" placeholder="例如：小周" maxlength="16" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>人设（决定了它的说话风格，可留空使用通用人设）</span>
+          <textarea id="newRolePersona" class="persona-edit" rows="5" placeholder="例如：你是温柔细心的邻家姐姐，说话简短自然，爱用“嗯嗯”“好呀”。"></textarea>
+        </label>
+        <div class="btn-row">
+          <button class="ghost-btn hidden" id="rolePersonaResetBtn" type="button">恢复默认人设</button>
+        </div>
+        <p class="hint" id="newRoleInfoHint">不填人设也可以；添加后可随时在“角色编辑”里修改人设、图片、声线和记忆。</p>
+      </div>
+
+      <p class="hint voice-edit-hint hidden" id="newRoleEditHint">修改统一在“角色编辑”里完成，保存后生效：自建角色写进本机 meta.json；内置角色的人设、原著记忆、图片、克隆声线以本机覆盖为准，不改动 App 自带文件。</p>
+
+      <div class="group">
+        <h3>形象图片 · 十二张动作图</h3>
+        <div class="frame-grid" id="frameGrid"></div>
+        <div class="btn-row">
+          <button class="ghost-btn" id="roleFrontInputBtn" type="button">用正脸图当全部</button>
+        </div>
+        <label class="switch-row">
+          <span>用正脸图自动裁剪为头像</span>
+          <input type="checkbox" id="newRoleCrop" class="switch" checked>
+        </label>
+        <div class="btn-row">
+          <button class="ghost-btn hidden" id="roleFramesResetBtn" type="button">恢复默认图片</button>
+        </div>
+        <p class="hint">点每张小卡片可单独上传对应动作图。建议 1:1 正方形、人物居中；图片会压缩到 448×448 保存在本机。编辑时没替换的图片保持原样。</p>
+      </div>
+
+      <div class="group" id="newRoleVoiceGroup">
+        <h3>声线（ZipVoice 克隆）</h3>
+        <div class="btn-row">
+          <button class="ghost-btn" id="roleVoiceBtn" type="button">选择录音文件</button>
+          <button class="ghost-btn hidden" id="roleVoiceClearBtn" type="button">移除录音</button>
+        </div>
+        <div class="voice-status" id="newRoleVoiceStatus">未选择录音 · 朗读时将使用默认声线</div>
+        <label class="field" id="newRoleVoiceTextWrap">
+          <span>参考文本：这段录音里说的准确文字，ZipVoice 会对照文字学习音色</span>
+          <textarea id="newRoleVoiceText" rows="2" placeholder="例如：你好呀，我是小周，今天也要开心哦。"></textarea>
+        </label>
+        <p class="hint voice-group-hint">选一段该角色说话的录音（wav / mp3 / m4a 等），约 3~30 秒、吐字清晰、尽量没有背景音乐。会自动转成 24kHz 单声道并裁剪保存。</p>
+        <p class="hint hidden" id="newRoleVoiceHint"></p>
+      </div>
+
+      <div class="group hidden" id="newRoleMemWrap">
+        <h3>记忆</h3>
+        <div class="mem-section">
+          <div class="mem-head">原著记忆 <span id="roleOrigMemCount" class="mem-count"></span></div>
+          <label class="field">
+            <span>这个角色的原著记忆（每行一条，随人设生效）</span>
+            <textarea id="newRoleMemText" rows="6" placeholder="每行一条原著记忆，例如：你是林小满，在江南小镇长大，擅长做桂花糕。"></textarea>
+          </label>
+          <div class="btn-row">
+            <button class="ghost-btn" id="roleMemResetBtn" type="button">恢复默认原著记忆</button>
+          </div>
+          <p class="hint">修改后随“保存修改”一起生效；清空后保存则不再加载该角色的原著记忆。</p>
+        </div>
+        <div class="mem-section" id="newRoleNotesSection">
+          <div class="mem-head">独立记忆</div>
+          <p class="hint">只属于当前角色，由你添加；添加/删除立即保存，不会影响原著记忆。</p>
+          <div id="roleNotesList" class="notes-list"></div>
+          <div class="note-add">
+            <input id="roleNoteInput" type="text" placeholder="添加一条记忆，例如：我喜欢喝乌龙茶" maxlength="120">
+            <button class="ghost-btn" id="roleAddNoteBtn" type="button">添加</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="group" id="newRolePreviewGroup">
+        <h3>预览 · <span id="newRolePreviewName">—</span></h3>
+        <div class="role-preview">
+          <img id="newRoleFrontPreview" alt="正脸预览">
+          <p class="hint">左边是正脸，会用作头像和聊天表情；十二张图都会用于悬浮桌宠的表情轮换。</p>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="btn-row">
+          <button class="ghost-btn wide" id="saveRoleBtn">保存角色</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 设置 -->
+<div class="mask hidden" id="settingsMask">
+  <section class="sheet settings-sheet" role="dialog" aria-label="设置">
+    <div class="sheet-head">
+      <h2>设置</h2>
+      <button class="close-btn" data-close="settingsMask">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="group">
+        <h3>模型接口</h3>
+        <label class="field">
+          <span>接口地址（OpenAI 兼容，以 /v1 结尾）</span>
+          <input id="setBase" type="url" placeholder="http://host:port/v1" autocapitalize="off" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>模型 ID</span>
+          <input id="setModel" type="text" placeholder="deepseek-v4-flash-dspark" autocapitalize="off" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>API Key（只保存在本机）</span>
+          <input id="setKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+        </label>
+        <p class="hint">支持 DeepSeek 或任意兼容 /chat/completions 的服务；使用 HTTP 地址时请确认服务可信。</p>
+      </div>
+
+      <div class="group">
+        <h3>朗读 · 本地 ZipVoice</h3>
+        <label class="switch-row">
+          <span>回答完成后自动朗读</span>
+          <input type="checkbox" id="setAutoRead" class="switch">
+        </label>
+        <label class="switch-row">
+          <span>快速朗读</span>
+          <input type="checkbox" id="setFastSpeech" class="switch">
+        </label>
+        <div class="row">
+          <span class="row-label">当前声线</span>
+          <span id="voiceState" class="row-value">—</span>
+        </div>
+        <div class="row">
+          <span class="row-label">语音模型</span>
+          <span id="ttsModelState" class="row-value">未检查</span>
+        </div>
+        <div class="btn-row">
+          <button class="ghost-btn" id="testVoiceBtn">试听当前声线</button>
+          <button class="ghost-btn" id="stopTestBtn">停止</button>
+        </div>
+        <p class="hint">快速朗读使用较短的声线片段和 2 步合成，出声更快，适合日常聊天；关闭后使用完整参考音和 4 步合成，音色更稳但每段会慢几秒。开启自动朗读时，首次启动会在本机后台准备模型。</p>
+      </div>
+
+      <div class="group" id="themeGroup">
+        <h3>主题与背景</h3>
+        <div class="row">
+          <span class="row-label">预设主题</span>
+          <span id="themeState" class="row-value">暖阳</span>
+        </div>
+        <div id="themeChips" class="theme-chips"></div>
+        <div class="row theme-color-row">
+          <span class="row-label">自定义主色</span>
+          <span class="theme-color-tools">
+            <input type="color" id="themeColorPick" value="#2f6f5e" aria-label="自定义主色">
+            <button class="ghost-btn theme-mini-btn" id="themeColorApplyBtn" type="button">应用</button>
+            <button class="ghost-btn theme-mini-btn" id="themeColorResetBtn" type="button">跟随主题</button>
+          </span>
+        </div>
+        <div class="row">
+          <span class="row-label">背景图</span>
+          <span id="bgState" class="row-value">未设置</span>
+        </div>
+        <div class="btn-row">
+          <button class="ghost-btn" id="bgPickBtn" type="button">从相册选择背景图</button>
+          <button class="ghost-btn hidden" id="bgClearBtn" type="button">清除背景图</button>
+        </div>
+        <div class="size-row" id="bgDimRow">
+          <span class="row-label">背景压暗</span>
+          <input type="range" id="bgDimRange" min="0" max="0.9" step="0.05" value="0.18">
+          <span class="size-label" id="bgDimLabel">18%</span>
+        </div>
+        <p class="hint">主题、主色和背景图只保存在本机。背景图可点「清除背景图」移除；预设主题会同时改变气泡、顶栏和阅读页的配色。</p>
+      </div>
+
+      <div class="group">
+        <h3>悬浮桌宠</h3>
+        <div class="row">
+          <span class="row-label">状态</span>
+          <span id="petState" class="row-value">未开启</span>
+        </div>
+        <div class="size-row">
+          <span class="row-label">桌宠大小</span>
+          <input type="range" id="petSizeRange" min="56" max="150" step="1" value="96">
+          <span id="petSizeLabel" class="size-label">96</span>
+        </div>
+        <div class="btn-row">
+          <button class="ghost-btn" id="togglePetBtn">开启悬浮桌宠</button>
+        </div>
+        <p class="hint">默认 96（圆形小头像）。也可以在桌面上用两根手指在悬浮头像上捏合调整大小。首次需要允许“显示在其他应用的上层”；头像可拖动，点一下回到桌伴，点小 × 关闭悬浮窗。</p>
+      </div>
+
+      <div class="group">
+        <h3>角色编辑</h3>
+        <p class="hint">当前角色的人设、形象图片、克隆声线、原著记忆和独立记忆，统一在“角色编辑”里修改。</p>
+        <div class="btn-row">
+          <button class="ghost-btn wide" id="openRoleEditorBtn" type="button">✎ 编辑当前角色（人设 / 图片 / 声线 / 记忆）</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <button class="ghost-btn wide" id="saveSettingsBtn">保存并返回</button>
+        <button class="ghost-btn wide danger" id="clearChatBtn">清空当前角色聊天记录</button>
+        <p class="hint center">桌伴 Android 1.1.14 · 本地存储 · ZipVoice</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<input type="file" id="readerFileInput" accept=".txt,text/plain" hidden>
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "appId": "com.zhuoban.pet",
+  "appName": "桌伴",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
